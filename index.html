@@ -168,7 +168,7 @@ if (stageFilter !== "all") {
     if (s.dormant || s.stage !== Number(stageFilter)) continue;
   }
 }
-}const b=button("","plot"+(s.dormant?" dormant":""),()=>openSeed(s.id));b.setAttribute("aria-label",s.name+", "+status(s)+". Open journal.");if(s.dormant)b.append(node("span","rest","Resting"));b.append(plant(s),node("h3","",s.name),node("span","slotstatus",status(s)));plots.append(b);
+const b=button("","plot"+(s.dormant?" dormant":""),()=>openSeed(s.id));b.setAttribute("aria-label",s.name+", "+status(s)+". Open journal.");if(s.dormant)b.append(node("span","rest","Resting"));b.append(plant(s),node("h3","",s.name),node("span","slotstatus",status(s)));plots.append(b);
 const c=node("article","card");c.append(node("span","badge"+(s.dormant?" dormant":""),status(s)),node("h3","",s.name),node("p","",s.description||"A little idea waiting for its season."),progress(s));const row=node("div","actions");row.append(button("Open journal","btn small",()=>openSeed(s.id)));if(!s.dormant&&s.stage<4)row.append(button("Grow","btn small",()=>{grow(s);render();persist()}));row.append(button(s.dormant?"Wake":"Rest","btn small ghost",()=>{toggleRest(s);render();persist()}));if(s.blog)row.append(link(s.blog,"Build story ↗"));if(s.app)row.append(link(s.app,"Explore ↗"));c.append(row);cards.append(c)}
 
 if (stageFilter === "all") {
