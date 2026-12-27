@@ -60,12 +60,57 @@ dialog{color:var(--white);background:#20132f;border:1px solid #b78fdb75;border-r
   font-size: 16px;
 }
 
+/* Garden v1.2 - Growth-stage filters */
+
+.stage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.filter-btn {
+  background: rgba(255, 255, 255, 0.04);
+  color: #e1c7e7;
+  border: 1px solid #594268;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  border-color: #f47fba;
+  background: rgba(244, 127, 186, 0.12);
+}
+
+.filter-btn.active {
+  background: #f47fba;
+  color: #21152f;
+  border-color: #f47fba;
+  font-weight: 600;
+}
+
 </style>
 </head>
 <body>
 <header class="header"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://whatifibuiltthat-cloud.github.io/build-diary/" aria-label="What If I Built That? Build diary"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 27 L8 50 L22 73 M78 27 L92 50 L78 73" fill="none" stroke="#C69BFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 32 C33 15 69 13 68 31 C68 45 49 44 49 60" fill="none" stroke="#FF7DB9" stroke-width="7" stroke-linecap="round"/><circle cx="49" cy="76" r="5" fill="#FF7DB9"/></svg><span>What If I Built That?<small>Curiosity, coded.</small></span></a><div class="navlinks"><a href="https://whatifibuiltthat-cloud.github.io/build-diary/">Build diary ↗</a><button id="settings">Backup &amp; restore</button></div></nav></header>
 <section class="hero"><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div><div class="ridge" aria-hidden="true"></div><div class="hero-inner wrap"><div class="hero-copy"><div class="eyebrow">Your ideas have a place to grow</div><h1>What If <em>Garden.</em></h1><p>Plant the things you wonder about. Nourish them when you can, and let them bloom in their own season.</p><p class="quote">Nothing dies because you take a break.</p></div></div></section>
-<main class="wrap"><div class="top"><div><h2>Your garden</h2><p>Each idea has its own little corner of the world.</p></div><button class="btn primary" id="plant">+ Plant a seed</button></div><div class="controls"><div class="tabs" aria-label="Garden view"><button class="tab active" id="visual" aria-pressed="true">Garden view</button><button class="tab" id="cards" aria-pressed="false">Project cards</button></div><span class="count" id="count"></span></div>
+<main class="wrap"><div class="top"><div><h2>Your garden</h2><p>Each idea has its own little corner of the world.</p></div><button class="btn primary" id="plant">+ Plant a seed</button></div><div class="controls"><div class="tabs" aria-label="Garden view"><button class="tab active" id="visual" aria-pressed="true">Garden view</button><button class="tab" id="cards" aria-pressed="false">Project cards</button></div>
+<span class="count" id="count"></span>
+
+<div class="stage-filters" id="stageFilters">
+  <button class="filter-btn active" data-stage="all">All</button>
+  <button class="filter-btn" data-stage="0">Seeds</button>
+  <button class="filter-btn" data-stage="1">Sprouts</button>
+  <button class="filter-btn" data-stage="2">Growing</button>
+  <button class="filter-btn" data-stage="3">Bloomed</button>
+  <button class="filter-btn" data-stage="4">New growth</button>
+  <button class="filter-btn" data-stage="resting">Resting</button>
+</div>
+</div>
 <div class="garden" id="garden"><div class="plots" id="plots"></div></div><div class="cards" id="cardList" hidden></div><section class="caretaker"><div class="orb" aria-hidden="true">✧</div><div><strong>Aether, garden caretaker</strong><p id="aether">A little progress is still progress. The garden can wait for you.</p></div></section><p id="saveStatus" class="status" role="status"></p></main>
 <footer class="footer"><div class="wrap"><span>What If I Built That? · Curiosity, coded. ♡</span><a href="https://whatifibuiltthat-cloud.github.io/build-diary/#post/unfinished-ideas">Read how the Garden began ↗</a></div></footer>
 <dialog id="editorDialog" aria-labelledby="editorTitle"><div class="dialog-top"><div><h2 id="editorTitle">Plant a seed</h2><p id="editorHint">Every idea starts somewhere.</p></div><button class="close" data-close="editorDialog" aria-label="Close">×</button></div><form id="seedForm" class="dialog-body"><div class="field"><label for="name">Seed name</label><input id="name" maxlength="90" placeholder="What if I built…?" required></div><div class="field"><label for="description">What is this idea?</label><textarea id="description" maxlength="1400" placeholder="A few words about what you imagine…"></textarea></div><div class="two"><div class="field"><label for="color">Flower color</label><select id="color"><option value="0">Pink blossom</option><option value="1">Royal lavender</option><option value="2">Moonlight blue</option><option value="3">Peach sunrise</option><option value="4">Blush rose</option><option value="5">Golden glow</option></select></div><div class="field"><label for="stage">Growth stage</label><select id="stage"><option value="0">Seed</option><option value="1">Sprout</option><option value="2">Growth</option><option value="3">Bloom</option><option value="4">New growth</option></select></div></div><div class="field"><label for="blogLink">Build diary link (optional)</label><input id="blogLink" type="url" placeholder="https://…"></div><div class="field"><label for="appLink">Explore creation link (optional)</label><input id="appLink" type="url" placeholder="https://…"></div><p class="hint">Links are optional. You can add them when your project has a public page.</p><div class="actions"><button class="btn primary" type="submit" id="submitSeed">Plant seed</button><button type="button" class="btn ghost" data-close="editorDialog">Cancel</button></div></form></dialog>
@@ -88,6 +133,7 @@ const starter=[
  {id:"write-a-book",name:"Write a Book",description:"Bring a story to life, one chapter at a time.",color:4,stage:0,points:0,dormant:false,blog:"",app:"",entries:[]},
  {id:"build-diary",name:"From Seed to Screen",description:"Documenting the process of turning curiosity into creations.",color:5,stage:3,points:9,dormant:false,blog:"",app:"https://whatifibuiltthat-cloud.github.io/build-diary/",entries:[]}
 ].map((s,slot)=>({...s,slot}));
+ let stageFilter = "all";
 let seeds,view="garden",currentId=null,editId=null,kind="water",toastTimer,editReturn=false;
 const uid=()=>globalThis.crypto?.randomUUID?.()||"seed-"+Date.now()+"-"+Math.random().toString(36).slice(2);
 const node=(tag,cls,txt)=>{let t=document.createElement(tag);if(cls)t.className=cls;if(txt!==undefined)t.textContent=txt;return t};
@@ -107,9 +153,33 @@ function progress(s){const r=node("div","progress");r.setAttribute("aria-label",
 function status(s){return s.dormant?"Dormant · resting":stages[s.stage][0]+" · "+stages[s.stage][1]}
 let requestedSlot=null;
 function emptyPlot(slot){const b=button("","plot addplot",()=>openEditor(null,slot));b.append(node("span","plus","+"),node("h3","","Plant a seed"),node("small","","Make a little room for an idea."));return b}
-function render(){const plots=$("plots"),cards=$("cardList");plots.replaceChildren();cards.replaceChildren();const filled=new Map(seeds.map(s=>[s.slot,s]));const maximum=Math.max(-1,...filled.keys());for(let slot=0;slot<=maximum;slot++){const s=filled.get(slot);if(!s){plots.append(emptyPlot(slot));continue}const b=button("","plot"+(s.dormant?" dormant":""),()=>openSeed(s.id));b.setAttribute("aria-label",s.name+", "+status(s)+". Open journal.");if(s.dormant)b.append(node("span","rest","Resting"));b.append(plant(s),node("h3","",s.name),node("span","slotstatus",status(s)));plots.append(b);
+function render(){const plots=$("plots"),cards=$("cardList");plots.replaceChildren();cards.replaceChildren();const filled=new Map(seeds.map(s=>[s.slot,s]));const maximum=Math.max(-1,...filled.keys());for(let slot=0;slot<=maximum;slot++){
+const s=filled.get(slot);
+
+if (!s) {
+  if (stageFilter === "all") plots.append(emptyPlot(slot));
+  continue;
+}
+
+if (stageFilter !== "all") {
+  if (stageFilter === "resting") {
+    if (!s.dormant) continue;
+  } else {
+    if (s.dormant || s.stage !== Number(stageFilter)) continue;
+  }
+}
+}const b=button("","plot"+(s.dormant?" dormant":""),()=>openSeed(s.id));b.setAttribute("aria-label",s.name+", "+status(s)+". Open journal.");if(s.dormant)b.append(node("span","rest","Resting"));b.append(plant(s),node("h3","",s.name),node("span","slotstatus",status(s)));plots.append(b);
 const c=node("article","card");c.append(node("span","badge"+(s.dormant?" dormant":""),status(s)),node("h3","",s.name),node("p","",s.description||"A little idea waiting for its season."),progress(s));const row=node("div","actions");row.append(button("Open journal","btn small",()=>openSeed(s.id)));if(!s.dormant&&s.stage<4)row.append(button("Grow","btn small",()=>{grow(s);render();persist()}));row.append(button(s.dormant?"Wake":"Rest","btn small ghost",()=>{toggleRest(s);render();persist()}));if(s.blog)row.append(link(s.blog,"Build story ↗"));if(s.app)row.append(link(s.app,"Explore ↗"));c.append(row);cards.append(c)}
-plots.append(emptyPlot(null));if(!seeds.length)cards.append(node("p","hint","Your garden is waiting for its first seed."));$("count").textContent=seeds.length+" seed"+(seeds.length===1?"":"s")+" · "+seeds.filter(s=>s.stage>=3).length+" bloomed · "+seeds.filter(s=>s.dormant).length+" resting";$("garden").hidden=view!=="garden";$("cardList").hidden=view!=="cards";
+
+if (stageFilter === "all") {
+  plots.append(emptyPlot(null));
+} else if (!plots.children.length) {
+  plots.append(node("p", "hint",
+    "Nothing here yet. Everything grows in its own season."));
+  cards.append(node("p", "hint",
+    "Nothing here yet. Everything grows in its own season."));
+}
+if(!seeds.length)cards.append(node("p","hint","Your garden is waiting for its first seed."));$("count").textContent=seeds.length+" seed"+(seeds.length===1?"":"s")+" · "+seeds.filter(s=>s.stage>=3).length+" bloomed · "+seeds.filter(s=>s.dormant).length+" resting";$("garden").hidden=view!=="garden";$("cardList").hidden=view!=="cards";
 for(const id of ["visual","cards"]){let b=$(id),yes=(id==="visual"?view==="garden":view==="cards");b.classList.toggle("active",yes);b.setAttribute("aria-pressed",String(yes))}
 }
 function grow(s){if(s.dormant){notify("Wake your seed before growing it.");return}if(s.stage<4){s.stage++;s.points=Math.max(s.points,thresholds[s.stage]);notify(s.stage===3?"Your idea bloomed! ✿":s.name+" has grown.")}else notify("Your idea is in a new growing season.")}
@@ -124,6 +194,26 @@ function openEditor(id=null,slot=null){editId=id;requestedSlot=slot;const s=seed
 $("seedForm").addEventListener("submit",e=>{e.preventDefault();const name=$("name").value.trim(),description=$("description").value.trim(),color=Number($("color").value),stage=Number($("stage").value),blog=safeLink($("blogLink").value.trim()),app=safeLink($("appLink").value.trim());if(!name)return;if(($("blogLink").value&&!blog)||($("appLink").value&&!app)){notify("Use a valid http or https link.",true);return}const old=seeds.find(s=>s.id===editId);let s;if(old){Object.assign(old,{name,description,color,stage,blog,app});old.points=Math.max(old.points,thresholds[stage]);s=old}else{const used=new Set(seeds.map(s=>s.slot));let slot=requestedSlot??Math.max(-1,...used)+1;if(slot>=500){slot=0;while(used.has(slot))slot++}if(slot>=500){notify("This garden is full.",true);return}s={id:uid(),slot,name,description,color,stage,points:thresholds[stage],dormant:false,blog,app,entries:[]};seeds.push(s)}$("editorDialog").close();render();persist();notify(old?"Seed updated.":"A new seed has been planted!");if(editReturn)openSeed(s.id)});
 $("editSeed").onclick=()=>{const s=seed();if(s)openEditor(s.id)};
 $("deleteSeed").onclick=()=>{const s=seed();if(s&&confirm("Remove "+s.name+" and its journal from this garden? Export a backup first if you wish to keep it.")){seeds=seeds.filter(x=>x.id!==s.id);$("detailDialog").close();currentId=null;render();persist();notify("Seed removed.")}};
+ 
+/* Garden v1.2 - Filter controls */
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.setAttribute("aria-pressed",
+    String(btn.dataset.stage === stageFilter));
+
+  btn.addEventListener("click", () => {
+    stageFilter = btn.dataset.stage;
+
+    document.querySelectorAll(".filter-btn").forEach(b => {
+      const selected = b.dataset.stage === stageFilter;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
+
+    render();
+  });
+});
+
 $("plant").onclick=()=>openEditor();$("visual").onclick=()=>{view="garden";render()};$("cards").onclick=()=>{view="cards";render()};
 $("settings").onclick=()=>$("settingsDialog").showModal();for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>{const d=$(b.dataset.close);d.close();if(d.id==="editorDialog"&&editReturn&&seed())openSeed(currentId)};
 $("editorDialog").addEventListener("cancel",()=>{if(editReturn&&seed())setTimeout(()=>openSeed(currentId),0)});
